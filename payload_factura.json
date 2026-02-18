@@ -1,0 +1,17 @@
+{
+    "tipo_comprobante": "01",
+    "cliente_id": 1,
+    "sucursal_id": 1,
+    "items": [
+        {
+            "producto_id": 5,
+            "cantidad": 1,
+            "precio_unitario": 100.00,
+            "descripcion": "Test Firma Digital"
+        }
+    ],
+    "forma_pago": "01",
+    "tipo_pago": "CONTADO",
+    "moneda": "PEN",
+    "observaciones": "Factura para validar firma digital"
+}

@@ -1,0 +1,24 @@
+{
+    "empresa_id": "b4c39d25-029b-4673-8f83-df0c1c932730",
+    "proveedor_id": 51,
+    "sucursal_id": 1,
+    "tipo_comprobante": "01",
+    "serie": "F001",
+    "numero": "00000005",
+    "fecha_emision": "2025-02-10",
+    "importe_total": 236.00,
+    "detalles": [
+        {
+            "tipo_item": "GASTO",
+            "referencia_id": 4,
+            "cantidad": 2,
+            "precio_unitario": 100.00,
+            "descripcion": "Útiles de oficina",
+            "codigo_afectacion_igv": "10"
+        }
+    ],
+    "moneda": "PEN",
+    "tipo_cambio": 1.0,
+    "forma_pago": "CONTADO",
+    "observaciones": "Compra de útiles"
+}

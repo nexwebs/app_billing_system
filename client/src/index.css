@@ -1,0 +1,237 @@
+@import "tailwindcss";
+
+/* Roboto Font Family */
+@font-face {
+  font-family: 'Roboto';
+  src: url('./assets/fonts/Roboto-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Roboto';
+  src: url('./assets/fonts/Roboto-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Roboto';
+  src: url('./assets/fonts/Roboto-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Roboto';
+  src: url('./assets/fonts/Roboto-Light.ttf') format('truetype');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  /* Design Tokens - Colors */
+  --color-background: oklch(1 0 0);
+  --color-foreground: oklch(0.145 0.025 264);
+  
+  --color-card: oklch(1 0 0);
+  --color-card-foreground: oklch(0.145 0.025 264);
+  
+  --color-popover: oklch(1 0 0);
+  --color-popover-foreground: oklch(0.145 0.025 264);
+  
+  --color-primary: oklch(0.55 0.15 240);
+  --color-primary-foreground: oklch(0.985 0.01 240);
+  
+  --color-secondary: oklch(0.97 0.01 264);
+  --color-secondary-foreground: oklch(0.145 0.025 264);
+  
+  --color-muted: oklch(0.97 0.01 264);
+  --color-muted-foreground: oklch(0.55 0.02 264);
+  
+  --color-accent: oklch(0.97 0.01 264);
+  --color-accent-foreground: oklch(0.145 0.025 264);
+  
+  --color-destructive: oklch(0.577 0.245 27.325);
+  --color-destructive-foreground: oklch(0.577 0.245 27.325);
+  
+  --color-border: oklch(0.922 0.01 264);
+  --color-input: oklch(0.922 0.01 264);
+  --color-ring: oklch(0.55 0.15 240);
+  
+  /* Radius Tokens */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  
+  /* Animation Tokens */
+  --animate-fade-in: fade-in 0.2s ease-out;
+  --animate-fade-out: fade-out 0.2s ease-in;
+  --animate-slide-in: slide-in 0.3s ease-out;
+  --animate-slide-out: slide-out 0.3s ease-in;
+  --animate-spin: spin 1s linear infinite;
+  --animate-pulse: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  
+  @keyframes fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+  
+  @keyframes slide-in {
+    from { transform: translateY(-0.5rem); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  
+  @keyframes slide-out {
+    from { transform: translateY(0); opacity: 1; }
+    to { transform: translateY(-0.5rem); opacity: 0; }
+  }
+  
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+}
+
+/* Base Styles with Roboto Font */
+@layer base {
+  * {
+    font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  
+  html {
+    font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  
+  body {
+    font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  
+  /* Better card spacing */
+  .card {
+    box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+    border-radius: 0.5rem;
+  }
+  
+  /* Improved section separation */
+  .section-spacing > * + * {
+    margin-top: 1.5rem;
+  }
+  
+  /* Better button spacing */
+  .button-group > * + * {
+    margin-left: 0.5rem;
+  }
+  
+  /* Improved form field spacing */
+  .form-fields > * + * {
+    margin-top: 1rem;
+  }
+  
+  /* Better table row hover */
+  tbody tr:hover {
+    background-color: oklch(0.98 0.01 264);
+  }
+  
+  /* Smooth transitions */
+  .transition-smooth {
+    transition: all 0.2s ease-in-out;
+  }
+}
+
+@custom-variant midnight (&:where(.midnight, .midnight *));
+
+.midnight {
+  /* Tema Midnight - Azul oscuro moderno con acentos púrpura */
+  --color-background: oklch(0.15 0.05 260);
+  --color-foreground: oklch(0.95 0.02 260);
+  
+  --color-card: oklch(0.2 0.06 260);
+  --color-card-foreground: oklch(0.95 0.02 260);
+  
+  --color-popover: oklch(0.2 0.06 260);
+  --color-popover-foreground: oklch(0.95 0.02 260);
+  
+  /* Primario: Azul vibrante con toque púrpura */
+  --color-primary: oklch(0.6 0.18 270);
+  --color-primary-foreground: oklch(0.98 0.01 270);
+  
+  --color-secondary: oklch(0.25 0.08 270);
+  --color-secondary-foreground: oklch(0.95 0.02 260);
+  
+  --color-muted: oklch(0.25 0.05 260);
+  --color-muted-foreground: oklch(0.65 0.03 260);
+  
+  --color-accent: oklch(0.35 0.12 280);
+  --color-accent-foreground: oklch(0.98 0.01 280);
+  
+  --color-destructive: oklch(0.55 0.18 25);
+  --color-destructive-foreground: oklch(0.98 0.01 25);
+  
+  --color-border: oklch(0.3 0.08 270 / 30%);
+  --color-input: oklch(0.25 0.06 270 / 40%);
+  --color-ring: oklch(0.65 0.15 270);
+}
+
+/* Mantener compatibilidad con .dark como alias de .midnight */
+.dark {
+  --color-background: oklch(0.15 0.05 260);
+  --color-foreground: oklch(0.95 0.02 260);
+  
+  --color-card: oklch(0.2 0.06 260);
+  --color-card-foreground: oklch(0.95 0.02 260);
+  
+  --color-popover: oklch(0.2 0.06 260);
+  --color-popover-foreground: oklch(0.95 0.02 260);
+  
+  --color-primary: oklch(0.6 0.18 270);
+  --color-primary-foreground: oklch(0.98 0.01 270);
+  
+  --color-secondary: oklch(0.25 0.08 270);
+  --color-secondary-foreground: oklch(0.95 0.02 260);
+  
+  --color-muted: oklch(0.25 0.05 260);
+  --color-muted-foreground: oklch(0.65 0.03 260);
+  
+  --color-accent: oklch(0.35 0.12 280);
+  --color-accent-foreground: oklch(0.98 0.01 280);
+  
+  --color-destructive: oklch(0.55 0.18 25);
+  --color-destructive-foreground: oklch(0.98 0.01 25);
+  
+  --color-border: oklch(0.3 0.08 270 / 30%);
+  --color-input: oklch(0.25 0.06 270 / 40%);
+  --color-ring: oklch(0.65 0.15 270);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+  
+  html {
+    scroll-behavior: smooth;
+  }
+}

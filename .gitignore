@@ -1,0 +1,78 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+venv/
+env/
+.agents/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+db/
+# Node.js - NO ignores lock files (needed for production)
+node_modules/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+.opencode/
+
+# Testing
+.pytest_cache/
+htmlcov/
+.coverage
+.tox/
+
+# Ruff
+.ruff_cache/
+
+.mypy_cache/
+
+# Application specific
+app/client_service.json
+
+# Debug/test scripts temporales
+debug_*.py
+test_*.py
+test_*.bat
+simple_test.py
+fix_roles.py
+prueba_*.py
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Certificados (sensitive)
+certs/
+*.pfx
+*.crt
+*.key
+docs/
+
+# Uploads/PDFs generated
+uploads/
+*.pdf
+
+# Temp files
+*.tmp
+*.temp

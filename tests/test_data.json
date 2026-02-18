@@ -1,0 +1,8 @@
+{
+    "codigo": "UTILES-NIIF-001",
+    "descripcion": "Útiles de Oficina",
+    "categoria_gasto": "GASTOS_ADMINISTRATIVOS",
+    "precio_estimado": 50.00,
+    "cuenta_contable": "6361001",
+    "centro_costo": "ADMIN"
+}
