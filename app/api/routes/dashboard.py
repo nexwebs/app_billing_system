@@ -20,6 +20,8 @@ from app.infrastructure.database.models import (
     Sucursal,
     SerieComprobante,
     DetalleVenta,
+    Caja,
+    Compra,
 )
 
 router = APIRouter(tags=["Dashboard"])
@@ -121,12 +123,14 @@ async def obtener_estadisticas_dashboard(
             if hasattr(p, "stock_actual")
             and p.stock_actual is not None
             and 0 < p.stock_actual <= 10
+            and not p.es_servicio
         )
         productos_sin_stock = sum(
             1
             for p in productos
             if hasattr(p, "stock_actual")
             and (p.stock_actual is None or p.stock_actual == 0)
+            and not p.es_servicio
         )
 
         # ========== DATOS SISTEMA (SuperAdmin) ==========
@@ -172,6 +176,36 @@ async def obtener_estadisticas_dashboard(
                     )
                 )
                 sucursales_total = result.scalar() or 0
+
+        # ========== CAJA ==========
+        saldo_caja_total = 0
+        cajas_abiertas = 0
+
+        # Obtener cajas abiertas de la empresa
+        caja_query = select(Caja).where(Caja.estado == "ABIERTA")
+        if not is_superadmin and empresa_id:
+            caja_query = caja_query.where(Caja.empresa_id == empresa_id)
+
+        result = await db.execute(caja_query)
+        cajas = result.scalars().all()
+
+        if cajas:
+            cajas_abiertas = len(cajas)
+            saldo_caja_total = sum(float(c.saldo_actual or 0) for c in cajas)
+
+        # ========== COMPRAS ==========
+        compras_mes = 0
+
+        # Obtener compras del mes
+        compras_query = select(Compra).where(Compra.fecha_emision >= inicio_mes)
+        if not is_superadmin and empresa_id:
+            compras_query = compras_query.where(Compra.empresa_id == empresa_id)
+
+        result = await db.execute(compras_query)
+        compras = result.scalars().all()
+
+        if compras:
+            compras_mes = sum(float(c.importe_total or 0) for c in compras)
 
         # ========== ALERTAS ==========
         alertas = []
@@ -257,6 +291,13 @@ async def obtener_estadisticas_dashboard(
                     "sucursales": sucursales_total,
                     "series": series_total,
                     "is_superadmin": is_superadmin,
+                },
+                "caja": {
+                    "saldo_total": saldo_caja_total,
+                    "cajas_abiertas": cajas_abiertas,
+                },
+                "compras": {
+                    "compras_mes": compras_mes,
                 },
                 "alertas": alertas,
             },
@@ -347,7 +388,8 @@ async def obtener_notificaciones(
 
         # ========== PRODUCTOS SIN STOCK (Prioridad Alta) ==========
         productos_query = select(Producto).where(
-            (Producto.stock_actual == 0) | (Producto.stock_actual.is_(None))
+            ((Producto.stock_actual == 0) | (Producto.stock_actual.is_(None)))
+            & (Producto.es_servicio == False)
         )
         if not is_superadmin and empresa_id:
             productos_query = productos_query.where(Producto.empresa_id == empresa_id)
@@ -374,7 +416,8 @@ async def obtener_notificaciones(
 
         # ========== PRODUCTOS BAJO STOCK ==========
         bajo_stock_query = select(Producto).where(
-            (Producto.stock_actual > 0) & (Producto.stock_actual <= 10)
+            ((Producto.stock_actual > 0) & (Producto.stock_actual <= 10))
+            & (Producto.es_servicio == False)
         )
         if not is_superadmin and empresa_id:
             bajo_stock_query = bajo_stock_query.where(Producto.empresa_id == empresa_id)

@@ -108,9 +108,23 @@ export function NuevaFacturaPage() {
   const [pdfUrl, setPdfUrl] = useState<string>('');
   const [pdfFileName, setPdfFileName] = useState<string>('');
   
-  const subtotal = items.reduce((sum, item) => sum + item.subtotal, 0);
-  const igv = subtotal * (APP_CONFIG.TAXES.IGV_PERCENTAGE / 100);
-  const total = subtotal + igv;
+  // El precio unitario mostrado es CON IGV (precio venta al público)
+  // Por eso calculamos: valor = precio / 1.18, igv = valor * 0.18
+  const IGV_TASA = 0.18;
+  
+  const subtotal = items.reduce((sum, item) => {
+    // Valor sin IGV = precio_con_igv / 1.18
+    const valorSinIgv = item.subtotal / (1 + IGV_TASA);
+    return sum + valorSinIgv;
+  }, 0);
+  
+  const igv = items.reduce((sum, item) => {
+    // IGV = subtotal * 0.18
+    const valorSinIgv = item.subtotal / (1 + IGV_TASA);
+    return sum + (valorSinIgv * IGV_TASA);
+  }, 0);
+  
+  const total = items.reduce((sum, item) => sum + item.subtotal, 0);
   
   // Cargar cajas abiertas cuando el método de pago es efectivo/contado
   useEffect(() => {

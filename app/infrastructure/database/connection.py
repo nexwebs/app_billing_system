@@ -8,6 +8,8 @@ from sqlalchemy.ext.declarative import declarative_base
 
 from app.core.config import settings
 
+print(f"🔌 DATABASE_URL: {settings.DATABASE_URL}")
+
 Base = declarative_base()
 
 # Crear engine global

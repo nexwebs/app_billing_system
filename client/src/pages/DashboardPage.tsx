@@ -81,7 +81,7 @@ interface DashboardStats {
   // Ventas y Facturación
   ventasTotales: number;
   ventasMes: number;
-  ventasSemana: number;
+  comprasMes: number;
   facturasEmitidas: number;
   facturasAceptadas: number;
   facturasRechazadas: number;
@@ -89,10 +89,9 @@ interface DashboardStats {
   facturasAnuladas: number;
   tasaExitoSunat: number;
   
-  // Clientes
-  clientesActivos: number;
-  clientesNuevos: number;
-  clientesConDeuda: number;
+  // Caja
+  saldoCaja: number;
+  cajasAbiertas: number;
   
   // Productos
   productosActivos: number;
@@ -127,6 +126,7 @@ export function DashboardPage() {
   const [stats, setStats] = useState<DashboardStats>({
     ventasTotales: 0,
     ventasMes: 0,
+    comprasMes: 0,
     ventasSemana: 0,
     facturasEmitidas: 0,
     facturasAceptadas: 0,
@@ -134,6 +134,8 @@ export function DashboardPage() {
     facturasPendientes: 0,
     facturasAnuladas: 0,
     tasaExitoSunat: 0,
+    saldoCaja: 0,
+    cajasAbiertas: 0,
     clientesActivos: 0,
     clientesNuevos: 0,
     clientesConDeuda: 0,
@@ -184,6 +186,7 @@ export function DashboardPage() {
       setStats({
         ventasTotales: data.facturacion.ventas_totales,
         ventasMes: data.facturacion.ventas_mes,
+        comprasMes: data.compras?.compras_mes || 0,
         ventasSemana: data.facturacion.ventas_semana,
         facturasEmitidas: data.facturacion.comprobantes_total,
         facturasAceptadas: data.facturacion.aceptados,
@@ -191,22 +194,24 @@ export function DashboardPage() {
         facturasPendientes: data.facturacion.pendientes,
         facturasAnuladas: data.facturacion.anulados,
         tasaExitoSunat: data.facturacion.tasa_exito,
-        clientesActivos: data.clientes.total,
-        clientesNuevos: data.clientes.nuevos_mes,
+        saldoCaja: data.caja?.saldo_total || 0,
+        cajasAbiertas: data.caja?.cajas_abiertas || 0,
+        clientesActivos: data.clientes?.total || 0,
+        clientesNuevos: data.clientes?.nuevos_mes || 0,
         clientesConDeuda: 0,
         productosActivos: data.productos.total,
         productosBajoStock: data.productos.bajo_stock,
         productosSinStock: data.productos.sin_stock,
         empresasActivas: data.sistema.empresas,
-        empresasNuevas: 0, // No disponible en endpoint consolidado
+        empresasNuevas: 0,
         usuariosActivos: data.sistema.usuarios,
-        usuariosOnline: Math.floor(data.sistema.usuarios * 0.3), // Estimado
+        usuariosOnline: Math.floor(data.sistema.usuarios * 0.3),
         rolesConfigurados: data.sistema.roles,
-        permisosActivos: 24, // Valor por defecto
+        permisosActivos: 24,
         sucursalesConfiguradas: data.sistema.sucursales,
         seriesConfiguradas: data.sistema.series,
         comprobantesRecientes: data.facturacion.comprobantes_recientes,
-        actividadesRecientes: data.facturacion.comprobantes_recientes.slice(0, 5).map((f, idx) => ({
+        actividadesRecientes: data.facturacion.comprobantes_recientes.slice(0, 5).map((f: any, idx: number) => ({
           id: idx,
           tipo: f.tipo_comprobante === '01' ? 'factura' : f.tipo_comprobante === '03' ? 'boleta' : 'nota',
           descripcion: `Comprobante ${f.serie_numero} - S/ ${(f.total || 0).toFixed(2)}`,
@@ -215,7 +220,7 @@ export function DashboardPage() {
         })),
         clientesTop: [],
         productosTop: [],
-        alertas: data.alertas.map(a => ({
+        alertas: data.alertas.map((a: any) => ({
           tipo: a.tipo,
           mensaje: a.mensaje,
           accion: a.accion,
@@ -527,20 +532,21 @@ export function DashboardPage() {
         </div>
       </div>
 
-      {/* Estadísticas de Clientes y Productos */}
+      {/* Estadísticas de Caja y Productos */}
       <div className="grid gap-6 grid-cols-1 lg:grid-cols-2">
         <div className="space-y-4">
           <h2 className="text-lg font-semibold flex items-center gap-2">
-            <Users className="h-5 w-5" />
-            Clientes
+            <DollarSign className="h-5 w-5" />
+            Caja y Bancos
           </h2>
           <div className="grid gap-4 grid-cols-1 sm:grid-cols-2">
             <StatsCard
-              title="Clientes Activos"
-              value={stats.clientesActivos.toString()}
-              description="Total registrados"
-              icon={Users}
-              onClick={() => navigate('/stakeholders')}
+              title="Saldo en Caja"
+              value={`${APP_CONFIG.CURRENCY.SYMBOL} ${stats.saldoCaja.toLocaleString('es-PE', { minimumFractionDigits: 2 })}`}
+              description={stats.cajasAbiertas > 0 ? `${stats.cajasAbiertas} caja(s) abierta(s)` : 'Sin cajas abiertas'}
+              icon={DollarSign}
+              trend={stats.saldoCaja > 0 ? 'up' : 'neutral'}
+              onClick={() => navigate('/caja')}
             />
           <StatsCard
             title="Ventas del Mes"
@@ -550,11 +556,12 @@ export function DashboardPage() {
             trend={stats.ventasMes > 0 ? 'up' : 'neutral'}
           />
           <StatsCard
-            title="Ventas Semana"
-            value={`${APP_CONFIG.CURRENCY.SYMBOL} ${stats.ventasSemana.toLocaleString('es-PE', { minimumFractionDigits: 2 })}`}
-            description="Semana actual"
+            title="Compras del Mes"
+            value={`${APP_CONFIG.CURRENCY.SYMBOL} ${stats.comprasMes.toLocaleString('es-PE', { minimumFractionDigits: 2 })}`}
+            description="Proveedores"
             icon={Activity}
-            trend={stats.ventasSemana > 0 ? 'up' : 'neutral'}
+            trend={stats.comprasMes > 0 ? 'up' : 'neutral'}
+            onClick={() => navigate('/compras')}
           />
           </div>
         </div>

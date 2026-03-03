@@ -62,8 +62,9 @@ interface NavSection {
   items: NavItem[];
 }
 
-const getNavSections = (role: UserRole | undefined, hasPermission: (resource: string, action: 'R' | 'W' | 'D') => boolean): NavSection[] => {
+const getNavSections = (role: UserRole | undefined, hasPermission: (resource: string, action: 'R' | 'W' | 'D') => boolean): { sections: NavSection[], standaloneItems: NavItem[] } => {
   const sections: NavSection[] = [];
+  const standaloneItems: NavItem[] = [];
 
   // Sección: Gestión Facturas (por defecto expandida)
   const facturacionItems: NavItem[] = [];
@@ -81,35 +82,19 @@ const getNavSections = (role: UserRole | undefined, hasPermission: (resource: st
       id: 'facturacion',
       name: 'Gestión Facturas',
       icon: TrendingUp,
-      defaultOpen: true, // Por defecto expandida
+      defaultOpen: true,
       items: facturacionItems
     });
   }
 
-  // Sección: Stakeholders (sin sección agrupada)
+  // Stakeholders (enlace directo)
   if (hasPermission('clientes', 'R') || hasPermission('proveedores', 'R')) {
-    sections.push({
-      id: 'stakeholders',
-      name: 'Stakeholders',
-      icon: Briefcase,
-      defaultOpen: false,
-      items: [
-        { name: 'Stakeholders', href: '/stakeholders', icon: Briefcase }
-      ]
-    });
+    standaloneItems.push({ name: 'Stakeholders', href: '/stakeholders', icon: Briefcase });
   }
 
-  // Sección: Productos (sin sección agrupada)
+  // Productos (enlace directo)
   if (hasPermission('productos', 'R')) {
-    sections.push({
-      id: 'productos',
-      name: 'Productos',
-      icon: Package,
-      defaultOpen: false,
-      items: [
-        { name: 'Productos', href: '/productos', icon: Package }
-      ]
-    });
+    standaloneItems.push({ name: 'Productos', href: '/productos', icon: Package });
   }
 
   // Sección: Gestión Compras
@@ -133,43 +118,19 @@ const getNavSections = (role: UserRole | undefined, hasPermission: (resource: st
     });
   }
 
-  // Sección: Caja y Bancos
+  // Caja y Bancos (enlace directo)
   if (hasPermission('cajas', 'R')) {
-    sections.push({
-      id: 'caja',
-      name: 'Caja y Bancos',
-      icon: Wallet,
-      defaultOpen: false,
-      items: [
-        { name: 'Caja', href: '/caja', icon: Wallet }
-      ]
-    });
+    standaloneItems.push({ name: 'Caja y Bancos', href: '/caja', icon: Wallet });
   }
 
-  // Sección: Reportes (solo Admin)
+  // Reportes (enlace directo - solo Admin)
   if (role === 'ADMIN' || role === 'SUPERADMIN') {
-    sections.push({
-      id: 'reportes',
-      name: 'Reportes',
-      icon: BarChart3,
-      defaultOpen: false,
-      items: [
-        { name: 'Reportes', href: '/reportes', icon: BarChart3, badge: 'Admin' }
-      ]
-    });
+    standaloneItems.push({ name: 'Reportes', href: '/reportes', icon: BarChart3, badge: 'Admin' });
   }
 
-  // Sección: Configuración
+  // Configuración (enlace directo)
   if (hasPermission('configuracion', 'R')) {
-    sections.push({
-      id: 'configuracion',
-      name: 'Configuración',
-      icon: Settings,
-      defaultOpen: false,
-      items: [
-        { name: 'Configuración', href: '/configuracion', icon: Settings }
-      ]
-    });
+    standaloneItems.push({ name: 'Configuración', href: '/configuracion', icon: Settings });
   }
 
   // Sección: Administración (solo SuperAdmin)
@@ -187,11 +148,12 @@ const getNavSections = (role: UserRole | undefined, hasPermission: (resource: st
     });
   }
 
-  return sections;
+  return { sections, standaloneItems };
 };
 
 function SidebarContent({ 
   sections, 
+  standaloneItems,
   location, 
   user, 
   userName, 
@@ -203,6 +165,7 @@ function SidebarContent({
   onLogout 
 }: { 
   sections: NavSection[];
+  standaloneItems: NavItem[];
   location: any;
   user: any;
   userName: string;
@@ -252,6 +215,44 @@ function SidebarContent({
           )} />
           Dashboard
         </Link>
+
+        {/* Items standalone (Stakeholders, Productos, Caja y Bancos, Reportes, Configuración) */}
+        {standaloneItems.map((item) => {
+          const itemIsActive = location.pathname === item.href;
+          return (
+            <Link
+              key={item.name}
+              to={item.href}
+              className={cn(
+                "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors group",
+                itemIsActive 
+                  ? "bg-primary text-primary-foreground" 
+                  : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+              )}
+            >
+              <item.icon className={cn(
+                "h-4 w-4 transition-transform group-hover:scale-110",
+                itemIsActive && "text-primary-foreground"
+              )} />
+              {item.name}
+              {item.badge && (
+                <Badge 
+                  variant="outline" 
+                  className={cn(
+                    "ml-auto text-xs",
+                    itemIsActive 
+                      ? "bg-primary-foreground/20 text-primary-foreground border-primary-foreground/30" 
+                      : item.badge === 'Nuevo' 
+                      ? 'bg-green-100 text-green-800 border-green-300 dark:bg-green-900 dark:text-green-100 dark:border-green-700'
+                      : 'bg-red-100 text-red-800 border-red-300 dark:bg-red-900 dark:text-red-100 dark:border-red-700'
+                  )}
+                >
+                  {item.badge}
+                </Badge>
+              )}
+            </Link>
+          );
+        })}
 
         {sections.map((section) => {
           const isOpen = openSections[section.id];
@@ -378,7 +379,7 @@ export function DashboardLayout() {
   const location = useLocation();
   const { user, logout, hasPermission, roleName, isSuperAdmin, isAdmin, token } = useAuth();
   
-  const sections = getNavSections(user?.rol_codigo, hasPermission);
+  const { sections, standaloneItems } = getNavSections(user?.rol_codigo, hasPermission);
   const userName = user?.nombres ? `${user.nombres} ${user.apellidos || ''}`.trim() : user?.username || 'Usuario';
   const userInitial = userName.charAt(0).toUpperCase();
   const RoleIcon = getRoleIcon(user?.rol_codigo);
@@ -426,6 +427,7 @@ export function DashboardLayout() {
 
   const sidebarProps = {
     sections,
+    standaloneItems,
     location,
     user,
     userName,

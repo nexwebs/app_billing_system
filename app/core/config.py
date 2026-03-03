@@ -1,11 +1,16 @@
+import os
+from pathlib import Path
 from pydantic_settings import BaseSettings
 from typing import Optional
+
+# Obtener la ruta raíz del proyecto
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 
 class Settings(BaseSettings):
     # Database
     DATABASE_URL: str = (
-        "postgresql+asyncpg://postgres:adminp@localhost:5432/billing_system"
+        "postgresql+asyncpg://postgres:adminp@localhost:5432/billing_system_v3"
     )
 
     # Application
@@ -37,7 +42,7 @@ class Settings(BaseSettings):
     # CORS
     CORS_ORIGIN_1: str = "http://localhost:4321"
     CORS_ORIGIN_2: str = "http://localhost:5173"  # Vite dev server
-    CORS_ORIGIN_3: str = "http://54.242.223.130"
+    CORS_ORIGIN_3: str = "http://localhost:5173"
     CORS_ORIGIN_4: Optional[str] = None
 
     # Email
@@ -75,7 +80,11 @@ class Settings(BaseSettings):
     MAX_WEBSOCKET_CONNECTIONS: int = 3
     EMBEDDING_CACHE_SIZE: int = 10
 
-    model_config = {"env_file": ".env", "case_sensitive": True, "extra": "ignore"}
+    model_config = {
+        "env_file": BASE_DIR / ".env",
+        "case_sensitive": True,
+        "extra": "ignore",
+    }
 
 
 settings = Settings()
